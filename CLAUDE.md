@@ -653,6 +653,8 @@ LP (ID 439030, $77.500): va igual. Los Cód. `A…R`/`A…E` son del cliente. `h
 **Etiquetas SILOMA**: liquidación general = `LIQUIDACIONOCTUBRE`; Librería del Palacio PB 11729 (venta 01-15/11) = **`LIQUIDACIONNOVIEMBRE FERIA`** (Franco 20/11, con espacio); **promo Bapro = `LIQPROMOBAPRO OCTUBRE`** (Franco, 17/11, con el
 espacio tal cual lo escribió). Rayuela La Plata 21138 (17/11): general 17 líneas 19 u, Bapro 18 líneas 23 u
 (`historial/2026-11/rayuela_la_plata_21138/`).
+**Bookin Haedo = Leticia Anabel Ibarra Méndez 23964 (Egisti, "Bookin Libros")**: PB 1468 (venta 31/10-30/11, facturar baja + enviar reposición):
+43 líneas, 64 u, etiqueta **`LIQUIDACIONNOVIEMBRE`** (supuesta por el período; confirmar). `historial/2026-12/bookin_haedo_23964/`.
 
 ### Carga SILOMA
 Hoja `Hoja1`, datos desde la **fila 6** (filas 1-5 vacías).
