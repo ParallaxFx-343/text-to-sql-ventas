@@ -655,6 +655,7 @@ espacio tal cual lo escribió). Rayuela La Plata 21138 (17/11): general 17 líne
 (`historial/2026-11/rayuela_la_plata_21138/`).
 **Bookin Haedo = Leticia Anabel Ibarra Méndez 23964 (Egisti, "Bookin Libros")**: PB 1468 (venta 31/10-30/11, facturar baja + enviar reposición):
 43 líneas, 64 u, etiqueta **`LIQUIDACIONNOVIEMBRE`** (supuesta por el período; confirmar). `historial/2026-12/bookin_haedo_23964/`.
+**Centro Cultural Cabildo SRL 22206 (Rodríguez, Jesús María)**: "LIQUIDACION ATENEO- NOVIEMBRE" (.xls de PHPExcel, hoja Cuenta Corriente: Codigo/Detalle/CONSG/VENTAS) → normalizada a .xlsx + SILOMA `LIQUIDACIONNOVIEMBRE` con la columna VENTAS: 15 líneas, 18 u (= total informado), todos los ISBN en el SII 27/11. No confundir con Alfredo Naum 21075 "Cabildo libros" (misma ciudad). `historial/2026-12/cabildo_22206/`.
 
 ### Carga SILOMA
 Hoja `Hoja1`, datos desde la **fila 6** (filas 1-5 vacías).
