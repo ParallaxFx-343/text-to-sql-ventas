@@ -656,6 +656,7 @@ espacio tal cual lo escribió). Rayuela La Plata 21138 (17/11): general 17 líne
 **Bookin Haedo = Leticia Anabel Ibarra Méndez 23964 (Egisti, "Bookin Libros")**: PB 1468 (venta 31/10-30/11, facturar baja + enviar reposición):
 43 líneas, 64 u, etiqueta **`LIQUIDACIONNOVIEMBRE`** (supuesta por el período; confirmar). `historial/2026-12/bookin_haedo_23964/`.
 **Centro Cultural Cabildo SRL 22206 (Rodríguez, Jesús María)**: "LIQUIDACION ATENEO- NOVIEMBRE" (.xls de PHPExcel, hoja Cuenta Corriente: Codigo/Detalle/CONSG/VENTAS) → normalizada a .xlsx + SILOMA `LIQUIDACIONNOVIEMBRE` con la columna VENTAS: 15 líneas, 18 u (= total informado), todos los ISBN en el SII 27/11. No confundir con Alfredo Naum 21075 "Cabildo libros" (misma ciudad). `historial/2026-12/cabildo_22206/`.
+**Salgado 22074 (Quimhue Libros, Gral. Roca, Houndakjian)**, 02/12: SILOMA armado a mano con **A = cantidad y B = ISBN** (invertidas) → SILOMA tiraba "El Articulo no tiene lista de precio" en todas las líneas (leía el 1 como artículo). Corregido: 5 líneas x1, `LIQUIDACIONNOVIEMBRE`. **Ante ese error, mirar primero el orden de las columnas.** `historial/2026-12/salgado_22074/`.
 
 ### Carga SILOMA
 Hoja `Hoja1`, datos desde la **fila 6** (filas 1-5 vacías).
