@@ -58,6 +58,11 @@ def nombre(x):
 ORIG = set(NOMBRES.values())                       # coleccion de octubre (lanzada el 01/10)
 coleccion = lambda tt: 'Octubre' if tt in ORIG else 'Noviembre'
 det['titulo'] = det.Titulo.map(nombre)
+# SOLO_COLECCION=Noviembre (Yamina 04/12: "no incluyas las de octubre, solo la tanda de los 29"): filtra Detalle, Agrupadas y SII
+SOLO = __import__('os').environ.get('SOLO_COLECCION')
+ART_FUERA = set(det[det.titulo.map(coleccion) != SOLO].Articulo) if SOLO else set()
+if SOLO:
+    det = det[det.titulo.map(coleccion) == SOLO].copy()
 assert det.groupby('titulo').Articulo.nunique().max() == 1, 'dos articulos con el mismo nombre'
 det['dia'] = det.Fecha.dt.date
 
@@ -69,6 +74,7 @@ if f_agr != '-':
     agr = agr[agr.Canal.isna() | (agr.Canal.astype(str).str.strip() == '')]   # sin canales online
     agr = agr[agr['Nombre Sucursal'].isin(padron)]
     sor = agr[agr.TITULO.astype(str).str.contains('LIBRO SORPRESA')]
+    sor = sor[~sor['ID ARTICULO'].isin(ART_FUERA)]
 
     # cuadre por dos caminos: detalle vs agrupadas, local x articulo
     a = sor.groupby(['Código Sucursal', 'ID ARTICULO']).Cantidad.sum()
@@ -130,6 +136,8 @@ if f_sii:
         assert len(suc_s) == len(padron), f'faltan locales en el SII: {padron - set(suc_s)}'
         s = sii[sii.TITULO.astype(str).str.startswith('LIBRO SORPRESA')].copy()
         s['titulo'] = s.TITULO.map(nombre)
+        if SOLO:
+            s = s[s.titulo.map(coleccion) == SOLO]
         assert s.titulo.is_unique
         st = s.set_index('titulo')[suc_s].fillna(0).astype(int).T   # local x titulo
         sin_v = sorted(set(st.columns) - set(por_tit.index), key=lambda x: (coleccion(x) != 'Octubre', x))
@@ -153,6 +161,13 @@ if f_sii:
     MIN_DIAS = 7                                          # con menos de una semana de venta el ritmo no dice nada
     vend_d = det[det.dia.isin(llenos)].groupby('titulo').Cantidad.sum() / pd.Series(dias_t)
     vend_d = vend_d[[dias_t[x] >= MIN_DIAS for x in vend_d.index]]
+    # RITMO_ULT7=1 (Yamina 04/12: "cuántos días de stock queda a este ritmo"): ritmo de cada título = últimos 7 días completos
+    RITMO7 = bool(__import__('os').environ.get('RITMO_ULT7'))
+    if RITMO7:
+        _u7 = llenos[-7:]
+        vend_d = (det[det.dia.isin(_u7)].groupby('titulo').Cantidad.sum() / len(_u7)).reindex(vend_d.index).fillna(0)
+    TXT_RITMO = (f'al ritmo de los últimos 7 días ({llenos[-7]:%d/%m} al {llenos[-1]:%d/%m})' if RITMO7
+                 else 'al ritmo de cada título desde su primera venta')
     alcanza_tit = {t: (stock[t].sum() / vend_d[t]) for t in por_tit.index if vend_d.get(t, 0) > 0}
 
 # ---------- refuerzo cargado (TXT por sucursal con nros de pedido) ----------
@@ -362,7 +377,7 @@ tb.add_chart(c2, 'I8')
 c3 = barras('Top 15 locales (unidades)', Reference(rs, min_col=11, min_row=3, max_row=fl),
             Reference(rs, min_col=12, min_row=3, max_row=fl), horizontal=True, ancho=15, alto=15)
 tb.add_chart(c3, 'A24')
-c4 = barras('Unidades por título (primero la colección de octubre)', Reference(rs, min_col=4, min_row=3, max_row=ft),
+c4 = barras(('Unidades por título' if SOLO else 'Unidades por título (primero la colección de octubre)'), Reference(rs, min_col=4, min_row=3, max_row=ft),
             Reference(rs, min_col=5, min_row=3, max_row=ft), horizontal=True, ancho=15, alto=15)
 c4.y_axis.delete = True
 c4.x_axis.tickLblSkip = 1
@@ -389,8 +404,8 @@ def dos_semanas(ll):
 po = por_tit[[x for x in por_tit.index if coleccion(x) == 'Octubre']].sort_values(ascending=False)
 pn = por_tit[nov_t].sort_values(ascending=False)
 lineas = [
-    f'Colección de octubre (6 títulos, desde el 01/10): ' + f'{u_oct:,}'.replace(',', '.') + ' u; '
-    + ', '.join(f'{x} {int(v)}' for x, v in po.items()) + '. '
+    ('' if SOLO else f'Colección de octubre (6 títulos, desde el 01/10): ' + f'{u_oct:,}'.replace(',', '.') + ' u; '
+    + ', '.join(f'{x} {int(v)}' for x, v in po.items()) + '. ')
     + f'Colección de noviembre ({n_nov} títulos con venta, desde el {d_nov:%d/%m}): ' + f'{u_nov:,}'.replace(',', '.') + ' u'
     + '; los que más venden: ' + ', '.join(f'{x} {int(v)}' for x, v in pn.head(5).items()) + '.',
     (f'El pico fue el {etq[mejor]} con {int(por_dia[mejor])} u ({por_dia[mejor] / tot_u:.0%} de todo lo vendido); '
@@ -413,8 +428,8 @@ else:
     orden = sorted(alcanza_tit.items(), key=lambda x: x[1])
     sabados = [x for x in llenos if x.weekday() == 5]
     lineas.append(
-        f'Lo que le queda a los locales (SII {fecha_sii}), al ritmo de cada título desde su primera venta '
-        f'(hasta el {llenos[-1]:%d/%m}; sin los que tienen menos de {MIN_DIAS} días de venta), alcanza para: '
+        f'Lo que le queda a los locales (SII {fecha_sii}), {TXT_RITMO} '
+        f'(sin los que tienen menos de {MIN_DIAS} días de venta), alcanza para: '
         + ', '.join(f'{t} {d:.1f} días'.replace('.', ',') for t, d in orden[:3])
         + f'; {orden[-1][0]}, en cambio, tiene para {orden[-1][1]:.0f} días.'
         + (f' Un sábado se vende {por_dia[sabados].mean() / por_dia[llenos].mean():.1f}'.replace('.', ',')
@@ -424,9 +439,10 @@ else:
     nuevos_n = [x for x in sn if x not in lanz.index or (ult_completo - lanz[x]).days + 1 < MIN_DIAS]
     locs_n = lambda x: int((stock[x] > 0).sum())
     lineas.append(
-        f'Stock en locales (SII {fecha_sii}): la colección de octubre está casi agotada, quedan {m_(stock[so].sum().sum())} u '
-        f'(' + ', '.join(f'{x} {m_(stock[x].sum())}' for x in so) + '). '
-        f'De la de noviembre hay {m_(stock[sn].sum().sum())} u de {len(sn)} títulos. '
+        f'Stock en locales (SII {fecha_sii}): '
+        + ('' if SOLO else f'la colección de octubre está casi agotada, quedan {m_(stock[so].sum().sum())} u '
+        f'(' + ', '.join(f'{x} {m_(stock[x].sum())}' for x in so) + '). ')
+        + (f'quedan {m_(stock[sn].sum().sum())} u de los {len(sn)} títulos. ' if SOLO else f'De la de noviembre hay {m_(stock[sn].sum().sum())} u de {len(sn)} títulos. ')
         + (f'{len(nuevos_n)} títulos ({", ".join(nuevos_n)}) están solo en '
            f'{max(locs_n(x) for x in nuevos_n)} locales y empezaron a venderse el '
            f'{min((lanz[x] for x in nuevos_n if x in lanz.index), default=ult):%d/%m}: todavía no hay ritmo para medirlos. '
@@ -586,7 +602,7 @@ if stock is not None:
     sk.freeze_panes = 'C3'
     sk['A1'] = (f'Stock de cada local en el SII del {fecha_sii}, por título · mismo orden que Local x día; '
                 'al final los locales sin venta · abajo, el total de la cadena y para cuántos días alcanza: por título, '
-                'al ritmo desde su primera venta; el total, al ritmo de los últimos 7 días completos')
+                + ('al ritmo de los últimos 7 días completos, igual que el total' if RITMO7 else 'al ritmo desde su primera venta; el total, al ritmo de los últimos 7 días completos'))
     sk['A1'].font = Font(italic=True, size=9, color=TINTA2)
     cab(sk, 2, ['Nro', 'Local'] + tc_s + ['Total'])
     filas = [(n, loc) for n, loc in mat.index] + [('', s) for s in sin_venta]
@@ -607,7 +623,7 @@ if stock is not None:
                (f'Vendido hasta el {dias_llenos[-1]:%d/%m}',
                 [int(vend.get(t, 0)) for t in tc_s] + [int(vend.sum())], '#,##0'),
                ('Desde (primera venta)', [lanz[t] if t in lanz.index else None for t in tc_s] + [None], 'DD/MM'),
-               (f'Vendido por día desde que salió (con {MIN_DIAS}+ días)', [round(r, 1) if r else None for r in ritmo_t] + [round(ritmo_tot, 1)], '0.0'),
+               (('Vendido por día, últimos 7 días' if RITMO7 else f'Vendido por día desde que salió (con {MIN_DIAS}+ días)'), [round(r, 1) if r else None for r in ritmo_t] + [round(ritmo_tot, 1)], '0.0'),
                ('Le alcanza (días)', [round(stock[t].sum() / r, 1) if r > 0 else None for t, r in zip(tc_s, ritmo_t)]
                 + [round(stock.Total.sum() / ritmo_tot, 1)], '0.0')]
     if ref is not None:

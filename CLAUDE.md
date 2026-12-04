@@ -134,6 +134,8 @@ subió: sáb 21/11 165, mié 25/11 137, jue 26/11 148). Top: Ficción relatos de
 Stock en locales: octubre 365 u (Bío 335), noviembre 9.416 u de 29 títulos; 5 títulos (Ensayo 2, Liderazgo 1, Pareja 1, Testimonio 2 y 3)
 en 52 locales desde el 21/11; Ushuaia sin colección de noviembre.
 
+**Actualización al 04/12 (pedido de Yamina: "no incluyas las de octubre, solo la tanda de los 29" y "que sea claro cuántos días de stock quedan a este ritmo")**: Detalle 04/12 11:09 (desde el 01/11), Agrupadas 11:13, SII 04/12 07:02; 04/12 parcial. `tablero_sorpresa.py` ahora acepta `SOLO_COLECCION=Noviembre` (filtra Detalle, Agrupadas y SII) y `RITMO_ULT7=1` ("le alcanza" de cada título al ritmo de los últimos 7 días completos, no desde su primera venta: la venta se triplicó). Corrida: `RITMO_ULT7=1 SOLO_COLECCION=Noviembre CUADRE_DESDE=2026-11-01`. **Colección de noviembre: 2.480 u del 06/11 al 04/12** ($29.738.400), 61 de 62 locales, cuadre Agrupadas OK (866 celdas). 06-19/11 482 u → 20/11-03/12 1.993 u (+313%); sáb 28/11 292 u. Ritmo últimos 7 días (27/11-03/12) **174 u/día**; stock en locales **9.078 u → 52 días** para la cadena. Los que se acaban primero: **Ficción relatos de viaje 12,5 días** (498 u, 39,7/día), Ficción thriller 19, Ficción juvenil 30,5, Superación personal 1-6 31-42 días (quedan 60-85 u de cada uno), Ficción terror 33. Ushuaia ya tiene 99 u de noviembre y no vendió. `historial/2026-12/libros_sorpresa_04-12/`.
+
 **Para cargar, Franco va por sucursal**: además del TXT por título (para el
 depósito) entregar el **TXT por sucursal**, con **primero AMBA y después el
 interior**, cada grupo en orden alfabético, y los títulos en el orden del CSV
