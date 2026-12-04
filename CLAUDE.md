@@ -519,6 +519,7 @@ venían en Cuotas); Cúspide: filas 5-12 (A ISBN, C título, BG cuota) y 17-22. 
 vacías. **Santa Fe GRILLA Q13 tenía un 0 sin gris** (resto de la cuota de Sobre ruedas): no se pisó, la cuota de Hagamos el
 desayuno (20) quedó pendiente para Franco. Mi planta de naranja lima (2 ed. escolar) solo tiene cuota de Cúspide (200).
 `historial/2026-11/novedades_diciembre/`.
+**Cronograma de reimpresiones (mail del 04/12, "reimpresiones de diciembre")**, guardado para el próximo archivo de Cuotas (fila 20 TIRADA verde con fecha / amarillo si ya está en depósito; fila 21 cronograma): Promesa de sangre 1.000 (en depósito, Printing Books), El libro mágico de los niños valientes 2.000 y Supercuentos de gol 1.000 (ingresaron 04/12, en desbloqueo, Trama), Teo y Ana Argentina 1.000 y Teo y Ana el mundo 1.000 (10-11/12, Trama), La semilla del pecado 1.000 (11 o 14/12, Porter), Rozas 1.500 (21/12, La Ley/Thomson Reuters). IDs y stock al SII 03/12 en `historial/2026-12/cronograma_reimpresiones/cronograma_reimpresiones_04-12.tsv`. **Ojo: no coinciden con las 6 reimpresiones de la planilla de Cuotas de diciembre** (Serás tan feliz, La edad que elegimos, El Príncipe, Liderazgo con propósito, Renata, Benjamín): preguntar si estas 7 van a las cuotas de enero.
 
 ### Cúspide — archivo "A PROCESAR"
 
