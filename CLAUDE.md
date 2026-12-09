@@ -318,6 +318,8 @@ ranking con columna Pedido). Lo que no se sirve se informa con un cuadro HTML
 para pegar en el cuerpo del Outlook, **con estilos inline** (Outlook ignora
 `<style>`), con las columnas ISBN, título, pedido, disponible y motivo.
 
+**Refuerzo Canales 09/12**: 30 títulos, 87 u, todos con disponible en el SII 09/12 08:26 (cuadra DEPOSITO 639.704 / DISPONIBLE 608.765); el más justo es Tao te ching pocket (15 disp. para 4). `historial/2026-12/canales_refuerzo_09-12/refuerzo_CANALES_ALTERNATIVOS.csv`. PAEC pendiente → bloque CANALES de la planilla de Yamina.
+
 ### Sábanas de vendedores (`{VENDEDOR}_CONSOLIDADA_dd-mm-aaaa.xlsx`)
 
 Son siete: EGISTI, FUCITO, MARTIRENA, NAVARRO, PABLO, RODRIGUEZ y SALICE. Tienen
