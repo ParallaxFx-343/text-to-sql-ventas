@@ -319,6 +319,7 @@ para pegar en el cuerpo del Outlook, **con estilos inline** (Outlook ignora
 `<style>`), con las columnas ISBN, título, pedido, disponible y motivo.
 
 **Refuerzo Canales 09/12**: 30 títulos, 87 u, todos con disponible en el SII 09/12 08:26 (cuadra DEPOSITO 639.704 / DISPONIBLE 608.765); el más justo es Tao te ching pocket (15 disp. para 4). `historial/2026-12/canales_refuerzo_09-12/refuerzo_CANALES_ALTERNATIVOS.csv`. PAEC pendiente → bloque CANALES de la planilla de Yamina.
+**Agregado Canales 10/12** ("podrás agregarnos estas 12 unidades"): 4 títulos x3 = 12 u, todos con disponible en el SII 09/12 (Tu amigo invisible 2 411, Voy al jardín TR 396, Voy a la escuela 2.480, Ciudades azules 244). **3 de los 4 ya estaban en el refuerzo del 09/12 (x3 cada uno)**; Voy a la escuela es nuevo. Se entregaron las dos variantes: solo el agregado (`refuerzo_CANALES_ALTERNATIVOS_agregado.csv`, 4 líneas, 12 u) y el 09/12 sumado (`…_09-12_con_agregado.csv`, 31 títulos, 99 u). `historial/2026-12/canales_agregado_10-12/`.
 
 ### Sábanas de vendedores (`{VENDEDOR}_CONSOLIDADA_dd-mm-aaaa.xlsx`)
 
