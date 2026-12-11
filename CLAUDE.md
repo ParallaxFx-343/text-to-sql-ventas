@@ -691,6 +691,8 @@ LP (ID 439030, $77.500): va igual. Los Cód. `A…R`/`A…E` son del cliente. `h
 Battellini PB 12177: SILOMA rechazó **Soltar para ser feliz 9789500211116 x2** con "Stock Informado > al Stock Consignado" (declaró más que su saldo en consignación).
 **Cippitelli María Alejandra 22331 ("Pasen y Lean", Del Viso, Egisti), 11/12**: `VTAS_22331_CIPPITELLI_A..pdf` = la sábana de diciembre exportada de Google Sheets (cuenta, cliente, ISBN, título, SALDO, PVP y columna **RENDICIÓN**, sin encabezados salvo ese). Convertida a Excel con `sabana_pdf_a_excel.py` (columnas por posición x; ojo: "FORMULA 1" tiene un 1 en el título): **262 títulos, saldo 797 u**; solo **9 líneas con rendición, 9 u** → SILOMA `LIQUIDACIONNOVIEMBRE` (todos en el SII 11/12; Stickers Granja con disponible 0). `historial/2026-12/cippitelli_22331/`.
 
+**Liquidaciones pendientes al 11/12 (`LIQUIDACIONES_PENDIENTES_AL_11122026.xls`, en realidad .xlsx; hoja "Resultado 1": VENDEDOR/CUENTA/NOMBRE/SUCURSAL/ULT_LIQUIDACION dd-MON-yy/UNIDADESFAC/MONTOFAC/STOCKCONSIG/VALORIZADO)**: 112 cuentas. Franco: sacar Venta Cuentas Directas (9) y Editorial El Ateneo (3); también quedaron afuera Editorial Contado (1) y GERENCIA COMERCIAL (1) por no ser vendedores (hoja Excluidas). **98 cuentas de 6 vendedores, 76.239 u, $1.333,7 M**; **Rodríguez no tiene ninguna fila**. UNIDADESFAC/MONTOFAC vienen en 0 en todas. 5 de Martirena sin liquidación nunca (altas nuevas 24153-24157), 23 con más de 60 días. `historial/2026-12/liquidaciones_pendientes_11-12/normalizar_pendientes.py`.
+
 ### Carga SILOMA
 **Etiqueta = mes vencido** (Franco 04/12): todo lo que se factura en diciembre va como `LIQUIDACIONNOVIEMBRE`, aunque sea un faltante sin período de venta.
 Hoja `Hoja1`, datos desde la **fila 6** (filas 1-5 vacías).
