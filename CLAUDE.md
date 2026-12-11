@@ -658,6 +658,7 @@ mismo formato que Ajamil (tabla en el cuerpo). 9 planillas SILOMA + zip, `LIQUID
 Talar Pacheco 74708 5/6, Lomas San Isidro 74709 18/21, Tigre 74710 5/5. En Pilar una fila venía partida (ISBN en una línea, el
 resto en la siguiente): `leer_mail.py` ahora las une. **COLLIVADINO** (Tigre, 9789500259378) no está en el SII pero sí en la
 LP (ID 439030, $77.500): va igual. Los Cód. `A…R`/`A…E` son del cliente. `historial/2026-11/liquidaciones_estacion_libro_21195/`.
+**Estación Libro 21195 noviembre (11/12, 9 .msg "Fwd: Venta noviembre…", venta 01-30/11, sólo facturar)**: leídos con `liquidaciones_ajamil_21653/leer_mail.py`, los 9 cuadran con "Cantidad de ejemplares" y todos los ISBN están en el SII 11/12, sin correcciones: Naesqui PB 75051 7/7, Urquiza 75052 13/13, Tigre 75053 16/16, San Fernando 75054 12/12, Talar Pacheco 75055 12 líneas/13 u, Nordelta 75056 58/78, Adrogué 75057 35/44, Lomas San Isidro ("Las lomas SI") 75058 11/11, Pilar 75059 27/32 = **191 líneas, 226 u**, `LIQUIDACIONNOVIEMBRE`. 9 SILOMA + zip en `historial/2026-12/estacion_libro_21195_noviembre/`.
 
 **Etiquetas SILOMA**: liquidación general = `LIQUIDACIONOCTUBRE`; Librería del Palacio PB 11729 (venta 01-15/11) = **`LIQUIDACIONNOVIEMBRE FERIA`** (Franco 20/11, con espacio); **promo Bapro = `LIQPROMOBAPRO OCTUBRE`** (Franco, 17/11; el 11/12 aclaró que el espacio era solo visual: va **sin espacio**, `LIQPROMOBAPRONOVIEMBRE`). Rayuela La Plata 21138 (17/11): general 17 líneas 19 u, Bapro 18 líneas 23 u
 (`historial/2026-11/rayuela_la_plata_21138/`).
