@@ -693,6 +693,7 @@ Hoja `Hoja1`, datos desde la **fila 6** (filas 1-5 vacías).
 Columna 1 = ISBN como entero con formato de número `0`; columna 2 = cantidad;
 columna 3 = etiqueta de liquidación (ej. `LIQUIDACIONJULIO`).
 **El sistema no lee las líneas negativas.**
+**Macro de Franco `Procesar_Liquidacion_General`** (PERSONAL.xlsm, Ctrl+Shift+R; copia en `ateneo/macros/`): desde la hoja activa busca encabezados ISBN/cantidad en las filas 1-10 y escribe PROCESADO (y PROCESADOBAPRO) desde la fila 6 con `LIQUIDACION`+mes anterior. Code review 11/12: el encabezado lo engañan los bloques de reporte (Cabildo: "Codigo  :" en A3 y "LIQUIDACION…" en B1 → 0 filas), toma CODIGO antes que ISBN, "VENTA" agarra columnas de precio y suma dos columnas de cantidad, no convierte ISBN-10 ni valida el verificador, un `#N/A` corta todo con error 13, y el concepto Bapro sale sin espacio (`LIQPROMOBAPRONOVIEMBRE`) cuando Franco escribe `LIQPROMOBAPRO NOVIEMBRE` (a confirmar cuál toma el sistema).
 
 ## SII — trampas del export
 
