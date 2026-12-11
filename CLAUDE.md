@@ -585,6 +585,7 @@ Cúspide liquidó a su PVP (Secretos de la historia 2, Dormir sin lágrimas, Las
 cuerpo humano, Testimonios). Cantidades, descuentos y el resto de los precios (incluidos los 5 promo a $12.000 y Vaca va
 a ser hermana a $30.900) coinciden. Cúspide además pide "Crédito adicional 5%" ($3.310.400 = 5% del total); la NC 2840
 BAPRO fue de $442.622,70 (otro concepto).
+**NC 5% adicional = 5% del PVP bruto** (Franco 11/12: "tiene que quedar con 55%"; = 10% del neto al 50%). **LEAS Distribuidora SA (Feria del Libro de Córdoba, Rodríguez)**, FC B 0770-00040864 del 11/12 (resto de la liquidación, 23 títulos, 31 u, todas al 50%): bruto $816.900, facturado $408.450, **NC $40.845** → neto $367.605 (55%). `historial/2026-12/nc_leas_feria_cordoba_40864/`.
 
 **Diciembre 2026 (27/11)**: `historial/2026-11/cuspide_diciembre/cuspide_a_procesar.py GRILLA MODELO LISTA SALIDA` arma la Hoja1 (adelante,
 activa) desde la grilla de Cúspide con el A PROCESAR del mes anterior como modelo: DirTrans/Trans Retira de cada local salen del modelo,
