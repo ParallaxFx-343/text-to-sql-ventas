@@ -997,6 +997,20 @@ Pendientes:
 - Servicio de Novedades de septiembre: faltan las cuotas, la fila de precios,
   el cronograma y las reimpresiones.
 
+## Informe de novedades ago-nov 2026 (pedido para ver con Marcela, 14/12/2026)
+
+Objetivo: ver cómo se movieron las últimas novedades en los clientes para decidir si se grisan grillas y ajustar las tiradas de
+febrero (el género lo agregan ellos). Entrada: `SABANA_CONSOLIDADA_NOVEDADES_0108_AL_111226.xlsx` (41 títulos del `Libro1`, que trae
+el mes de cada novedad: ago 10, sep 10, oct 12, nov 9; 8.614 filas, 255 cuentas, 271 cuenta+sucursal). **Franco: el archivo va con
+"V1"** (lo van puliendo). `historial/2026-12/informe_novedades_11-12/informe_novedades.py SABANA LIBRO1 SII MAESTRO PENDIENTES SALIDA`
+→ `Informe_novedades_ago-nov_2026_V1.xlsx` (Resumen, Por título con Género en blanco + Grupo/Familia SII, Por grupo SII, Vendedor x mes,
+Por cliente, Matriz cliente x título, Sábana). Vendedor de la sábana = maestro 23/11 en las 254 cuentas que están (24157 La Cueva no).
+Totales: entregada 48.642, venta 3.674 (7,6%); por mes ago 10,3% / sep 10,6% / oct 6,2% / nov 3,5%. Clasificación del cliente con
+sep+oct (cortes 5% y 15%, propuesta V1): alta 51, media 114, baja 61, no vendió 38 (15 liquidaron desde el 01/11, 23 no), sin envío 7.
+**Agosto incompleto**: el servicio de agosto salió antes del 01/08; consignado SII 11/12 − saldo sábana = 4.311 u en los 10 de agosto
+(256 en los otros 31) → para agosto pedir la sábana desde el 01/07. FECHAULTLIQ es por cliente (Cúspide: la misma en las 41 filas).
+21822 Miszei: 6 filas con AJUSTE que no cuadran (ENTREGADA−VENTA−DEVOL−AJUSTE ≠ SALDO).
+
 ## Clientes que ya no trabajan con nosotros
 
 Avisar cada vez que aparezcan en un pedido, una grilla de novedades, una ampliación, una liquidación o un reporte, y no
