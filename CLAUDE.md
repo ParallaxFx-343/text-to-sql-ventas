@@ -997,6 +997,15 @@ Pendientes:
 - Servicio de Novedades de septiembre: faltan las cuotas, la fila de precios,
   el cronograma y las reimpresiones.
 
+## Clientes que ya no trabajan con nosotros
+
+Avisar cada vez que aparezcan en un pedido, una grilla de novedades, una ampliación, una liquidación o un reporte, y no
+incluirlos en acciones nuevas sin preguntar.
+
+| Cuenta | Cliente | Vendedor | Desde | Nota |
+|---|---|---|---|---|
+| **23866** | **Néstor Fabián Soto Vargas ("Literal", Elflein 115 local 3, Bariloche)** | Houndakjian | aviso de Franco 14/12/2026 | **No vende más con nosotros.** En el maestro del 23/11 sigue activo (sin FECHABAJA; FACT seq 1, ENTR seq 2). |
+
 ## Regla general de trabajo
 
 Antes de entregar cualquier número: revisar exhaustivamente, no dar nada por
