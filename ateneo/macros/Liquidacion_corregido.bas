@@ -100,13 +100,18 @@ Attribute Procesar_Liquidacion_General.VB_ProcData.VB_Invoke_Func = "R\n14"
 
     mDestN.Columns("A:C").AutoFit
     If Not mDestB Is Nothing Then mDestB.Columns("A:C").AutoFit
-    mDestN.Activate
-    mDestN.Cells(FILA_SALIDA_INICIO, 1).Select
+    If mFilaN = FILA_SALIDA_INICIO And Not mDestB Is Nothing Then
+        mDestB.Activate
+        mDestB.Cells(FILA_SALIDA_INICIO, 1).Select
+    Else
+        mDestN.Activate
+        mDestN.Cells(FILA_SALIDA_INICIO, 1).Select
+    End If
 
     msg = "Liquidación procesada." & vbCrLf & vbCrLf & _
           "  Hoja origen:     " & wsOrigen.Name & vbCrLf & _
           "  Encabezado:      fila " & enc.fila & " (ISBN en " & ColLetra(enc.colIsbn) & _
-          ", cantidad en " & ColLetra(enc.colCant) & ")" & vbCrLf & _
+          DescCantidad(enc) & ")" & vbCrLf & _
           "  Concepto:        " & mConcepto & vbCrLf & _
           "  Filas generadas: " & (mFilaN - FILA_SALIDA_INICIO) & vbCrLf & _
           "  Unidades:        " & Format(mUnidN, "#,##0")
@@ -202,7 +207,9 @@ Private Function ProcesarFilas(ws As Worksheet, enc As Encabezado, todoBapro As 
             GoTo SigFila
         End If
 
-        cant = LeerCantidad(ws.Cells(i, enc.colCant).Value, errCant)
+        cant = 0
+        errCant = False
+        If enc.colCant > 0 Then cant = LeerCantidad(ws.Cells(i, enc.colCant).Value, errCant)
         cant2 = 0
         errCant2 = False
         If enc.colBapro > 0 Then cant2 = LeerCantidad(ws.Cells(i, enc.colBapro).Value, errCant2)
@@ -269,7 +276,16 @@ Private Function DetectarEncabezado(ws As Worksheet, ByRef enc As Encabezado) As
         If cIsbn = 0 Then cIsbn = cCod
 
         If cIsbn > 0 Then
-            If nCand > 0 Then
+            If nCand = 0 And cB > 0 Then
+                ' Solo hay columna BAPRO (ej. "VENTAS BAPRO"): toda la planilla va a PROCESADOBAPRO
+                enc.fila = f
+                enc.colIsbn = cIsbn
+                enc.colCant = 0
+                enc.colBapro = cB
+                enc.porUltimaCol = False
+                DetectarEncabezado = True
+                Exit Function
+            ElseIf nCand > 0 Then
                 enc.fila = f
                 enc.colIsbn = cIsbn
                 enc.colBapro = cB
@@ -309,6 +325,11 @@ Private Function DetectarEncabezado(ws As Worksheet, ByRef enc As Encabezado) As
            "(primeras " & FILAS_BUSQUEDA_HEADER & " filas de '" & ws.Name & "').", _
            vbExclamation, "Encabezados no encontrados"
     DetectarEncabezado = False
+End Function
+
+Private Function DescCantidad(enc As Encabezado) As String
+    If enc.colCant > 0 Then DescCantidad = ", cantidad en " & ColLetra(enc.colCant)
+    If enc.colBapro > 0 Then DescCantidad = DescCantidad & ", BAPRO en " & ColLetra(enc.colBapro)
 End Function
 
 Private Function ElegirColumna(ws As Worksheet, f As Long, cands() As Long, n As Long) As Long
