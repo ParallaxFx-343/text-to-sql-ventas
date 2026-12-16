@@ -599,8 +599,8 @@ regenerar noviembre desde su grilla da la Hoja1 real idéntica (valores y format
 (`ORDEN DE PEDIDO NRO` en A1, encabezado fila 6 ISBN 13 / Cod.Origen = nuestro ID / Autor y Titulo / PVP / Cantidad, datos desde A7, ~200
 columnas de relleno con espacios). 9 líneas, 154 u: ISBN, ID y PVP coinciden con el SII 11/12 y la LP de diciembre. Armado el pedido por
 cliente `FUCITO_-_CUSPIDE_LIBROS_-_10842_-_PEDIDO_1462672.xlsx` (Hoja1 + Sheet1) con `pedido_cuspide.py`. **Mi planta de naranja lima
-escolar viene con la edición vieja 672057 (x50, disponible 33)**; la 2ª ed. escolar 2026 es 754498 (disponible 2.910, $28.000): preguntado
-a Franco si se cambia. `historial/2026-12/cuspide_pedido_1462672/`.
+escolar viene con la edición vieja 672057 (x50, disponible 33)**; la 2ª ed. escolar 2026 es 754498 (disponible 2.910, $28.000). **Franco (16/12): queda la 672057 como lo pidió
+Cúspide** (el archivo ya estaba así; disponible 33 para 50: el sistema avisa lo no satisfecho). `historial/2026-12/cuspide_pedido_1462672/`.
 
 ### Maestro de clientes (`{fecha}_Maestro_clientes.xls`, viene zipeado)
 Hoja "Informe Stock x ISBN", una fila por **dirección** (9.931 filas, 4.831
