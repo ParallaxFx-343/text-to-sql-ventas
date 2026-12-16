@@ -114,7 +114,9 @@ if DET:
     # Ventas que no son de clientes del servicio de novedades (exportación, autores, etc.): afuera, informadas aparte
     EXCL = [v.strip() for v in os.environ.get("EXCLUIR_VEND", "Exterior|Ventas Autores|ADMINISTRACION SERVICIOS").split("|")]
     vcta = {c: (vend.loc[c, "NOMBRE_VENDEDOR"] if c in vend.index else
-                (mae.loc[c, "VENDEDOR"] if c in mae.index else "(no está en el maestro)")) for c in f.cta.unique()}
+                (mae.loc[c, "VENDEDOR"] if c in mae.index else
+                 # las cuentas 4xxxx son del exterior (40028, 40251, 41366, 41598); Zig Zag 40253 (Chile) es alta nueva
+                 ("Exterior" if 40000 <= c < 50000 else "(no está en el maestro)"))) for c in f.cta.unique()}
     f = f.assign(vend=f.cta.map(vcta))
     excl = f[f.vend.isin(EXCL)]
     RES_FACT["excluido"] = excl.groupby("vend").Cantidad.sum().astype(int).to_dict()

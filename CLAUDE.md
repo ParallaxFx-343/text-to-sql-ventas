@@ -1034,6 +1034,10 @@ venta va total en la 1.ª sucursal con nota, y en el resto del informe la cuenta
 Resultado: **venta 3.674 (sábana) → 8.316 u facturadas** (15,6% de 53.304 entregadas): ago 30,7% / sep 19,4% / oct 9,6% / nov 4,7%;
 282 clientes, clasificación sep-oct: alta 86, media 106, baja 39, no vendió 33 (19 liquidaron desde el 01/11), sin envío 18. Cúspide El
 Principito 748670: sábana 0 → facturado 107 (sep 21, oct 20, nov 14, 04/12 52). El Príncipe que mencionó Franco (188707) no es de estos 41.
+Franco (16/12): **Exterior y Autores afuera, está bien**. Cuentas 4xxxx que no están en el maestro = Exterior (**Zig Zag 40253, Chile**: 4.500 u
+el 15/12, 300 de cada uno de 15 títulos, sin descuento). **Con ventas hasta el 16/12** (misma entregada del 11/12): noviembre 4,7% → 5,5%
+(512 → 589 u; clientes de noviembre sin venta 125 → 98 de 226), agosto 30,7 → 31,4, septiembre 19,4 → 19,8, octubre 9,6 → 9,9, total 15,6 → 16,1.
+Sin Zig Zag, Cada niño un mundo y La esclava de Qurtuba saltaban a 27% y 22%. El V2 entregado queda con corte al 11/12.
 
 ## Clientes que ya no trabajan con nosotros
 
