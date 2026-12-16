@@ -1038,6 +1038,13 @@ Franco (16/12): **Exterior y Autores afuera, está bien**. Cuentas 4xxxx que no 
 el 15/12, 300 de cada uno de 15 títulos, sin descuento). **Con ventas hasta el 16/12** (misma entregada del 11/12): noviembre 4,7% → 5,5%
 (512 → 589 u; clientes de noviembre sin venta 125 → 98 de 226), agosto 30,7 → 31,4, septiembre 19,4 → 19,8, octubre 9,6 → 9,9, total 15,6 → 16,1.
 Sin Zig Zag, Cada niño un mundo y La esclava de Qurtuba saltaban a 27% y 22%. El V2 entregado queda con corte al 11/12.
+**V3 (16/12, Franco: "pasalo con corte al 16/12")**: `HASTA=2026-12-16 VERSION=V3` (+ `CORTE_SALDO=2026-12-11`, default). Lo facturado
+del 12 al 16/12 (251 u) ya estaba en el saldo de la sábana: el script estima el **SALDO al 16/12 = saldo sábana − facturado post-corte**
+(mín. 0; columna "Saldo sábana" nueva en la hoja Sábana, nota en la fila) → la entregada queda como al 11/12 salvo 11 cuenta×título con 16 u
+facturadas de más (envío posterior al corte). Resultado: entregada 53.320, **venta 8.567 (16,1%)**: ago 31,3% / sep 19,8% / oct 9,9% /
+**nov 5,5% (589 u, 98 de 226 clientes sin venta)**. Clasificación sep-oct: alta 90, media 105, baja 42, no vendió 27 (17 liquidaron desde
+01/11), sin envío 18. Excluido: Exterior 2.146 (con Zig Zag 900 de estos títulos), Autores 715. Regenerar V2 con el script nuevo da la hoja
+Sábana idéntica a la entregada. `Informe_novedades_ago-nov_2026_V3.xlsx`.
 
 ## Clientes que ya no trabajan con nosotros
 

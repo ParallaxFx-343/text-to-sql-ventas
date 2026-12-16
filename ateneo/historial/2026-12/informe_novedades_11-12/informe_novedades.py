@@ -16,6 +16,10 @@ Variables de entorno (V2, 16/12/2026):
   cuentas con varias sucursales va el total en la primera y se aclara en "Nota". Cuenta x título facturado que no está en
   la sábana (remito cerrado entero) se agrega con saldo 0.
 - HASTA=2026-12-11 (fin del período de la sábana). VERSION=V2.
+- V3 (16/12/2026): HASTA posterior al corte de la sábana (CORTE_SALDO, default 2026-12-11). Para no contar dos veces lo
+  liquidado entre el corte y HASTA (ya está en el SALDO de la sábana y en la venta), el SALDO se estima a HASTA:
+  SALDO = max(SALDO de la sábana - facturado entre el corte y HASTA, 0), y ENTREGADA = SALDO + VENTA + DEVOL + AJUSTE +
+  TRANSF. Así la entregada queda igual a la del corte, salvo donde se facturó más que el saldo (envío posterior al corte).
 """
 import os
 import sys
@@ -104,6 +108,7 @@ if DET:
     e["cta"] = e["Cliente"].astype(str).str.strip().str.split().str[0].astype("int64")
     e["Fecha"] = pd.to_datetime(e["Fecha"])
     RES_FACT["fuera"] = int(e[(e.Fecha > HASTA) & e.Articulo.isin(lib.ID)].Cantidad.sum())
+    CORTE = pd.Timestamp(os.environ.get("CORTE_SALDO", "2026-12-11"))
     e = e[e.Fecha <= HASTA]
     ult_fact = e[e["Tipo de Comprobante"] == "FAC"].groupby("cta").Fecha.max()
     f = e[e.Articulo.isin(lib.ID)]
@@ -125,6 +130,10 @@ if DET:
     RES_FACT.update(fac=int(f[f["Tipo de Comprobante"] == "FAC"].Cantidad.sum()),
                     nc=int(f[f["Tipo de Comprobante"] == "NC"].Cantidad.sum()))
     fact = f.groupby(["cta", "Articulo"]).Cantidad.sum()
+    # facturado después del corte de la sábana (ya descontado del SALDO real): se resta del saldo para no contarlo dos veces
+    post = f[f.Fecha > CORTE].groupby(["cta", "Articulo"]).Cantidad.sum()
+    RES_FACT["post_corte"] = int(post.sum())
+    df["POST"] = 0.0
     razon = f.groupby("cta")["Razon Social"].first()
     sucs = df.groupby("CUENTA").SUCURSAL.apply(lambda x: sorted(set(x)))
     df["VENTA"] = 0.0
@@ -134,6 +143,7 @@ if DET:
         nsuc = len(sucs.get(cta, []))
         if len(idx):
             df.loc[idx[0], "VENTA"] = q
+            df.loc[idx[0], "POST"] = post.get((cta, cod), 0)
             if len(idx) > 1:
                 df.loc[idx, "NOTA"] = f"Venta = total del cliente (repartido en {len(idx)} sucursales); va en la 1.ª"
         else:
@@ -151,9 +161,20 @@ if DET:
                                TITULO=lib.set_index("ID").loc[cod, "TITULO"], ENTREGADA=0.0, VENTA=float(q), DEVOL=0.0,
                                AJUSTE=0.0, TRANSF=0.0, SALDO=0.0, PVP=None, NETO=None, STOCK_PESOS=None,
                                IDVENDEDOR=int(vid), NOMBRE_VENDEDOR=vn, FECHA_LIQ=pd.NaT, VENTA_SAB=0.0,
-                               ENTREGADA_SAB=0.0, NOTA=nota))
+                               ENTREGADA_SAB=0.0, NOTA=nota, POST=float(post.get((cta, cod), 0))))
     if nuevas:
         df = pd.concat([df, pd.DataFrame(nuevas)], ignore_index=True)
+    df["SALDO_SAB"] = df["SALDO"]
+    if RES_FACT["post_corte"]:
+        # saldo estimado a HASTA; si se facturó más que el saldo, lo que excede es un envío posterior al corte
+        exc = df.POST - df.SALDO
+        RES_FACT["post_excede"] = int(exc[exc > 0].sum())
+        RES_FACT["post_excede_filas"] = int((exc > 0).sum())
+        df["SALDO"] = (df.SALDO - df.POST).clip(lower=0)
+        m_post = df.POST != 0
+        df.loc[m_post, "NOTA"] = (df.loc[m_post, "NOTA"] + "; ").str.lstrip("; ") + \
+            "Saldo estimado: sábana − facturado " + (CORTE + pd.Timedelta(days=1)).strftime("%d/%m") + "-" + \
+            HASTA.strftime("%d/%m") + " (" + df.loc[m_post, "POST"].astype(int).astype(str) + " u)"
     df["ENTREGADA"] = df.SALDO + df.VENTA + df.DEVOL + df.AJUSTE + df.TRANSF
     df["FECHA_LIQ"] = df.CUENTA.map(ult_fact)
     RES_FACT.update(nuevas=len(nuevas), cuentas_nuevas=len({n["CUENTA"] for n in nuevas} - set(vend.index)),
@@ -162,6 +183,11 @@ if DET:
                     negativas=int((df.VENTA < 0).sum()))
     assert abs(df.VENTA.sum() - fact.sum()) < 1e-6
     print("facturado", RES_FACT, "venta total", df.VENTA.sum())
+
+if "SALDO_SAB" not in df:
+    df["SALDO_SAB"] = df["SALDO"]
+HT = HASTA.strftime("%d/%m")
+POSTC = bool(RES_FACT.get("post_corte"))
 
 # ---------- enriquecer ----------
 m = lib.set_index("ID")
@@ -195,6 +221,7 @@ rows_t = []
 for _, t in lib.iterrows():
     d = df[df.CODIGO == t.ID]
     ent, ven, dev, sal = d.ENTREGADA.sum(), d.VENTA.sum(), d.DEVOL.sum(), d.SALDO.sum()
+    sal_sab = d.SALDO_SAB.sum()
     ncli = len(d)
     ncv = int((d.VENTA > 0).sum())
     cons = int(sii.loc[t.ID, "CONSIGNADO"]) if t.ID in sii.index else None
@@ -202,7 +229,7 @@ for _, t in lib.iterrows():
                        grupo=sii.loc[t.ID, "GRUPO"], familia=sii.loc[t.ID, "FAMILIA"],
                        subfamilia=sii.loc[t.ID, "SUBFAMILIA"], ncli=ncli, ent=ent, ven=ven, dev=dev,
                        sal=sal, pv=pct(ven, ent), ncv=ncv, ncs=ncli - ncv, pcs=pct(ncli - ncv, ncli),
-                       cons=cons, dif=(cons - sal) if cons is not None else None, orden=t.ORDEN))
+                       cons=cons, dif=(cons - sal_sab) if cons is not None else None, orden=t.ORDEN))
 T = pd.DataFrame(rows_t)
 
 # ---------- por cliente (cuenta + sucursal) ----------
@@ -317,8 +344,10 @@ def celda(ws, r, c, v, fmt=None, bold=False, fill=None):
 SUB = ("Fuente: sábana consolidada de novedades 01/08 al 11/12/2026 (41 títulos), SII 11/12, maestro de clientes 23/11. "
        "% venta = VENTA / ENTREGADA (liquidado sobre enviado).")
 if DET:
-    SUB = ("Fuente: VENTA = facturado a cada cuenta 01/08 al 11/12/2026 (Detalle Venta Artículo, sucursal Editorial, FAC − NC); "
-           "SALDO y DEVOL de la sábana consolidada; ENTREGADA = saldo + venta + devol. SII 11/12, maestro 23/11.")
+    SUB = (f"Fuente: VENTA = facturado a cada cuenta 01/08 al {HT}/2026 (Detalle Venta Artículo, sucursal Editorial, FAC − NC); "
+           "SALDO y DEVOL de la sábana consolidada" + (f" al 11/12 (SALDO estimado al {HT}: menos lo facturado del 12/12 al {HT})"
+                                                      if POSTC else "")
+           + "; ENTREGADA = saldo + venta + devol. SII 11/12, maestro 23/11.")
 
 # ===== Resumen =====
 ws = wb.active
@@ -420,6 +449,11 @@ adv = [
     "4. En la sábana ENTREGADA y VENTA cuentan solo los envíos que todavía tienen saldo: un remito liquidado o devuelto "
     "entero desaparece (verificado en octubre con los movimientos de consignación). El SALDO sí es real. Si un cliente "
     "vendió todo lo que tenía de un título, ese título no le aparece.",
+    *([f"4b. Venta con corte al {HT} (la sábana es al 11/12): lo facturado del 12/12 al {HT} "
+        f"({miles(RES_FACT['post_corte'])} u de estos títulos, sin Exterior ni Autores) ya estaba en el saldo de la sábana, "
+        f"así que se descuenta del saldo para no contarlo dos veces (SALDO estimado al {HT}; la entregada queda igual que al 11/12"
+        + (f", salvo {RES_FACT['post_excede_filas']} cuenta×título donde se facturó {miles(RES_FACT['post_excede'])} u más que el "
+           "saldo: envío posterior al corte" if RES_FACT.get('post_excede') else "") + ")."] if POSTC else []),
     "5. La columna Género de \"Por título\" queda en blanco para completar; mientras tanto va la clasificación del SII (Grupo / Familia / Subfamilia).",
 ]
 for i, t in enumerate(adv):
@@ -560,20 +594,22 @@ ws.freeze_panes = "G7"
 ws = wb.create_sheet("Sábana")
 titulo(ws, "Sábana consolidada de novedades 01/08 al 11/12/2026", "Una fila por cliente (cuenta + sucursal) y título. "
        "Mes novedad y clasificación SII agregados."
-       + (" Venta = facturado (FAC − NC) 01/08-11/12; Entregada = saldo + venta + devol. Las columnas de la sábana original "
+       + (f" Venta = facturado (FAC − NC) 01/08-{HT}; Entregada = saldo + venta + devol"
+          + (f"; Saldo estimado al {HT} = saldo sábana − facturado 12/12-{HT}" if POSTC else "")
+          + ". Las columnas de la sábana original "
           "quedan a la derecha." if DET else ""))
 cols = ["Vendedor", "Id vendedor", "Cuenta", "Cliente", "Sucursal", "Mes novedad", "ID", "ISBN", "Título",
         "Grupo (SII)", "Familia (SII)", "Entregada", "Venta", "% venta", "Devol.", "Ajuste", "Transf.", "Saldo",
         "Últ. liquidación" + (" (últ. factura)" if DET else ""), "PVP", "Neto", "Stock $",
-        "Entregada sábana", "Venta sábana", "Nota"]
-encabezado(ws, 4, cols, [22, 8, 8, 34, 26, 11, 8, 15, 40, 24, 22, 9, 8, 8, 7, 7, 7, 8, 12, 9, 9, 11, 10, 9, 60])
+        "Entregada sábana", "Venta sábana", "Saldo sábana", "Nota"]
+encabezado(ws, 4, cols, [22, 8, 8, 34, 26, 11, 8, 15, 40, 24, 22, 9, 8, 8, 7, 7, 7, 8, 12, 9, 9, 11, 10, 9, 9, 60])
 dd = df.sort_values(["VEND_ORD", "CLIENTE", "SUCURSAL", "ORDEN"])
 r = 4
 for t in dd.itertuples():
     r += 1
     vals = [t.NOMBRE_VENDEDOR, t.IDVENDEDOR, t.CUENTA, t.CLIENTE, t.SUCURSAL, t.MES, t.CODIGO, t.ISBN, t.TIT,
             t.GRUPO, t.FAMILIA, t.ENTREGADA, t.VENTA, pct(t.VENTA, t.ENTREGADA), t.DEVOL, t.AJUSTE, t.TRANSF, t.SALDO,
-            t.FECHA_LIQ, t.PVP, t.NETO, t.STOCK_PESOS, t.ENTREGADA_SAB, t.VENTA_SAB, t.NOTA]
+            t.FECHA_LIQ, t.PVP, t.NETO, t.STOCK_PESOS, t.ENTREGADA_SAB, t.VENTA_SAB, t.SALDO_SAB, t.NOTA]
     for i, v in enumerate(vals, 1):
         if isinstance(v, float) and pd.isna(v):
             v = None
@@ -583,13 +619,15 @@ for t in dd.itertuples():
     ws.cell(r, 8).number_format = "0"
     ws.cell(r, 14).number_format = P0
     ws.cell(r, 19).number_format = "dd/mm/yyyy"
-    for i in (12, 13, 15, 16, 17, 18, 20, 21, 22, 23, 24):
+    for i in (12, 13, 15, 16, 17, 18, 20, 21, 22, 23, 24, 25):
         ws.cell(r, i).number_format = N0
     if t.NOTA:
-        ws.cell(r, 25).fill = PatternFill("solid", fgColor="FFF2CC")
+        ws.cell(r, 26).fill = PatternFill("solid", fgColor="FFF2CC")
+    if t.SALDO != t.SALDO_SAB:
+        ws.cell(r, 18).fill = PatternFill("solid", fgColor="E2EFDA")
     if t.VENTA != t.VENTA_SAB:
         ws.cell(r, 13).fill = PatternFill("solid", fgColor="E2EFDA")
-ws.auto_filter.ref = f"A4:Y{r}"
+ws.auto_filter.ref = f"A4:Z{r}"
 ws.freeze_panes = "A5"
 
 wb.save(OUT)
