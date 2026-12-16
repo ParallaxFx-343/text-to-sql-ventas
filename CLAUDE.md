@@ -1022,6 +1022,18 @@ sep+oct (cortes 5% y 15%, propuesta V1): alta 51, media 114, baja 61, no vendió
 **Agosto incompleto**: el servicio de agosto salió antes del 01/08; consignado SII 11/12 − saldo sábana = 4.311 u en los 10 de agosto
 (256 en los otros 31) → para agosto pedir la sábana desde el 01/07. FECHAULTLIQ es por cliente (Cúspide: la misma en las 41 filas).
 21822 Miszei: 6 filas con AJUSTE que no cuadran (ENTREGADA−VENTA−DEVOL−AJUSTE ≠ SALDO).
+**V2 (16/12, Franco: "las sábanas no reflejan la venta real")**: la VENTA sale del **Detalle Venta Artículo** (16/12 11:10, 01/08-16/12),
+sucursal **"EDITORIAL EL ATENEO (4)" = facturación a clientes** (Cliente = "CUENTA x-xxx", FAC − NC), hasta el 11/12 (los 12-16/12, 1.151 u de
+estos títulos, quedan afuera). Extracto en el repo: `Detalle_Venta_Articulo_16-12-2026_solo_EDITORIAL.xlsx`. Corrida:
+`DETALLE=… HASTA=2026-12-11 VERSION=V2 python3 -P informe_novedades.py …` → `Informe_novedades_ago-nov_2026_V2.xlsx`.
+ENTREGADA = saldo + venta + devol + ajuste + transf (las columnas originales de la sábana quedan a la derecha en la hoja Sábana).
+**Afuera las ventas que no son a clientes del servicio**: Exterior 1.246 u (Fuentes González 1.110), Ventas Autores 715 u, Administración
+Servicios 2 u (`EXCLUIR_VEND`). Se agregan 454 cuenta×título facturados que la sábana ya no tenía (remito cerrado; 27 cuentas nuevas).
+**Cuentas con varias sucursales** (Unishop 9, Ajamil 4, Rondina, Guardia, Guiraud, Ayuso): el facturado no trae sucursal → en la Sábana la
+venta va total en la 1.ª sucursal con nota, y en el resto del informe la cuenta se mide junta ("VARIAS SUCURSALES (n)").
+Resultado: **venta 3.674 (sábana) → 8.316 u facturadas** (15,6% de 53.304 entregadas): ago 30,7% / sep 19,4% / oct 9,6% / nov 4,7%;
+282 clientes, clasificación sep-oct: alta 86, media 106, baja 39, no vendió 33 (19 liquidaron desde el 01/11), sin envío 18. Cúspide El
+Principito 748670: sábana 0 → facturado 107 (sep 21, oct 20, nov 14, 04/12 52). El Príncipe que mencionó Franco (188707) no es de estos 41.
 
 ## Clientes que ya no trabajan con nosotros
 

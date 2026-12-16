@@ -8,7 +8,16 @@ Uso:
 - SII: para el consignado y la clasificacion (GRUPO / FAMILIA / SUBFAMILIA).
 - MAESTRO: control del vendedor de cada cuenta.
 - PENDIENTES: listado de liquidaciones pendientes (ULT_LIQUIDACION por cuenta), opcional ("-").
+
+Variables de entorno (V2, 16/12/2026):
+- DETALLE=Detalle_Venta_Articulo.xlsx: la VENTA sale de lo FACTURADO a cada cuenta (sucursal "EDITORIAL EL ATENEO (4)",
+  FAC - NC, hasta HASTA) en vez de la VENTA de la sábana, que solo cuenta los remitos con saldo. ENTREGADA pasa a ser
+  SALDO + VENTA + DEVOL + AJUSTE + TRANSF (lo que realmente salió). El facturado no trae la sucursal del cliente: en las
+  cuentas con varias sucursales va el total en la primera y se aclara en "Nota". Cuenta x título facturado que no está en
+  la sábana (remito cerrado entero) se agrega con saldo 0.
+- HASTA=2026-12-11 (fin del período de la sábana). VERSION=V2.
 """
+import os
 import sys
 from datetime import datetime, date
 
@@ -81,6 +90,77 @@ nocuadra = df[df.ENTREGADA - df.VENTA - df.DEVOL - df.AJUSTE - df.TRANSF != df.S
 print("filas que no cuadran ENTREGADA-VENTA-DEVOL-AJUSTE-TRANSF=SALDO:", len(nocuadra),
       nocuadra.CUENTA.unique().tolist())
 
+# ---------- venta = facturado (V2) ----------
+DET = os.environ.get("DETALLE")
+HASTA = pd.Timestamp(os.environ.get("HASTA", "2026-12-11"))
+VER = os.environ.get("VERSION", "V2" if DET else "V1")
+df["VENTA_SAB"] = df["VENTA"]
+df["ENTREGADA_SAB"] = df["ENTREGADA"]
+df["NOTA"] = ""
+RES_FACT = {}
+if DET:
+    det = pd.read_pickle(DET) if DET.endswith(".pkl") else pd.read_excel(DET, engine="calamine")
+    e = det[det["Sucursal"].astype(str).str.startswith("EDITORIAL EL ATENEO")].copy()
+    e["cta"] = e["Cliente"].astype(str).str.strip().str.split().str[0].astype("int64")
+    e["Fecha"] = pd.to_datetime(e["Fecha"])
+    RES_FACT["fuera"] = int(e[(e.Fecha > HASTA) & e.Articulo.isin(lib.ID)].Cantidad.sum())
+    e = e[e.Fecha <= HASTA]
+    ult_fact = e[e["Tipo de Comprobante"] == "FAC"].groupby("cta").Fecha.max()
+    f = e[e.Articulo.isin(lib.ID)]
+    RES_FACT.update(fac=int(f[f["Tipo de Comprobante"] == "FAC"].Cantidad.sum()),
+                    nc=int(f[f["Tipo de Comprobante"] == "NC"].Cantidad.sum()),
+                    desde=f.Fecha.min(), hasta=f.Fecha.max(), venta_sab=int(df.VENTA.sum()))
+    vend = df.groupby("CUENTA")[["NOMBRE_VENDEDOR", "IDVENDEDOR", "CLIENTE"]].first()
+    # Ventas que no son de clientes del servicio de novedades (exportación, autores, etc.): afuera, informadas aparte
+    EXCL = [v.strip() for v in os.environ.get("EXCLUIR_VEND", "Exterior|Ventas Autores|ADMINISTRACION SERVICIOS").split("|")]
+    vcta = {c: (vend.loc[c, "NOMBRE_VENDEDOR"] if c in vend.index else
+                (mae.loc[c, "VENDEDOR"] if c in mae.index else "(no está en el maestro)")) for c in f.cta.unique()}
+    f = f.assign(vend=f.cta.map(vcta))
+    excl = f[f.vend.isin(EXCL)]
+    RES_FACT["excluido"] = excl.groupby("vend").Cantidad.sum().astype(int).to_dict()
+    RES_FACT["excluido_ctas"] = excl.groupby(["vend", "cta", "Razon Social"]).Cantidad.sum().astype(int)
+    f = f[~f.vend.isin(EXCL)]
+    RES_FACT.update(fac=int(f[f["Tipo de Comprobante"] == "FAC"].Cantidad.sum()),
+                    nc=int(f[f["Tipo de Comprobante"] == "NC"].Cantidad.sum()))
+    fact = f.groupby(["cta", "Articulo"]).Cantidad.sum()
+    razon = f.groupby("cta")["Razon Social"].first()
+    sucs = df.groupby("CUENTA").SUCURSAL.apply(lambda x: sorted(set(x)))
+    df["VENTA"] = 0.0
+    nuevas = []
+    for (cta, cod), q in fact.items():
+        idx = df[(df.CUENTA == cta) & (df.CODIGO == cod)].sort_values("SUCURSAL").index
+        nsuc = len(sucs.get(cta, []))
+        if len(idx):
+            df.loc[idx[0], "VENTA"] = q
+            if len(idx) > 1:
+                df.loc[idx, "NOTA"] = f"Venta = total del cliente (repartido en {len(idx)} sucursales); va en la 1.ª"
+        else:
+            if cta in vend.index:
+                vn, vid, cli = vend.loc[cta]
+                suc = sucs[cta][0]
+            else:
+                vn = vcta[cta]
+                vid, cli, suc = 0, str(razon.get(cta, "")).strip(), ""
+            nota = "Solo en facturación: el remito ya no tiene saldo (no figura en la sábana)"
+            if nsuc > 1:
+                nota += f"; total del cliente ({nsuc} sucursales)"
+            isbn = int(lib.set_index("ID").loc[cod, "ISBN"])
+            nuevas.append(dict(CUENTA=cta, CLIENTE=cli, SUCURSAL=suc, FECHAULTLIQ=None, CODIGO=int(cod), ISBN=isbn,
+                               TITULO=lib.set_index("ID").loc[cod, "TITULO"], ENTREGADA=0.0, VENTA=float(q), DEVOL=0.0,
+                               AJUSTE=0.0, TRANSF=0.0, SALDO=0.0, PVP=None, NETO=None, STOCK_PESOS=None,
+                               IDVENDEDOR=int(vid), NOMBRE_VENDEDOR=vn, FECHA_LIQ=pd.NaT, VENTA_SAB=0.0,
+                               ENTREGADA_SAB=0.0, NOTA=nota))
+    if nuevas:
+        df = pd.concat([df, pd.DataFrame(nuevas)], ignore_index=True)
+    df["ENTREGADA"] = df.SALDO + df.VENTA + df.DEVOL + df.AJUSTE + df.TRANSF
+    df["FECHA_LIQ"] = df.CUENTA.map(ult_fact)
+    RES_FACT.update(nuevas=len(nuevas), cuentas_nuevas=len({n["CUENTA"] for n in nuevas} - set(vend.index)),
+                    repartidas=int((df.NOTA.str.startswith("Venta = total")).sum()),
+                    cuentas_rep=df[df.NOTA.str.startswith("Venta = total")].CUENTA.nunique(),
+                    negativas=int((df.VENTA < 0).sum()))
+    assert abs(df.VENTA.sum() - fact.sum()) < 1e-6
+    print("facturado", RES_FACT, "venta total", df.VENTA.sum())
+
 # ---------- enriquecer ----------
 m = lib.set_index("ID")
 df["MES_N"] = df["CODIGO"].map(m["MES_N"])
@@ -90,8 +170,18 @@ df["ORDEN"] = df["CODIGO"].map(m["ORDEN"])
 df["GRUPO"] = df["CODIGO"].map(sii["GRUPO"])
 df["FAMILIA"] = df["CODIGO"].map(sii["FAMILIA"])
 df["SUBFAMILIA"] = df["CODIGO"].map(sii["SUBFAMILIA"])
-df["CLIENTE_KEY"] = list(zip(df.CUENTA, df.SUCURSAL))
+# Con la venta facturada (sin sucursal) las cuentas con varias sucursales se miden juntas
+nsuc = df.groupby("CUENTA").SUCURSAL.transform("nunique")
+df["SUC_KEY"] = df.SUCURSAL
+if DET:
+    df.loc[nsuc > 1, "SUC_KEY"] = "VARIAS SUCURSALES (" + nsuc[nsuc > 1].astype(str) + ")"
+df["CLIENTE_KEY"] = list(zip(df.CUENTA, df.SUC_KEY))
+VEND_ORDEN += sorted(set(df.NOMBRE_VENDEDOR.astype(str)) - set(VEND_ORDEN))
 df["VEND_ORD"] = df["NOMBRE_VENDEDOR"].map({v: i for i, v in enumerate(VEND_ORDEN)}).fillna(99)
+
+
+def miles(n):
+    return f"{int(n):,}".replace(",", ".")
 
 
 def pct(v, e):
@@ -119,10 +209,10 @@ for key, d in df.groupby("CLIENTE_KEY"):
     cta, suc = key
     r = dict(vend=d.NOMBRE_VENDEDOR.iloc[0], vord=d.VEND_ORD.iloc[0], cuenta=cta,
              cliente=d.CLIENTE.iloc[0], suc=suc)
-    r["ntit"] = len(d)
+    r["ntit"] = d.CODIGO.nunique()
     r["ent"], r["ven"], r["dev"], r["sal"] = d.ENTREGADA.sum(), d.VENTA.sum(), d.DEVOL.sum(), d.SALDO.sum()
     r["pv"] = pct(r["ven"], r["ent"])
-    r["tcv"] = int((d.VENTA > 0).sum())
+    r["tcv"] = int((d.groupby("CODIGO").VENTA.sum() > 0).sum())
     for mn in MESES:
         dm = d[d.MES_N == mn]
         r[f"pv{mn}"] = pct(dm.VENTA.sum(), dm.ENTREGADA.sum())
@@ -131,6 +221,13 @@ for key, d in df.groupby("CLIENTE_KEY"):
     r["ent_b"], r["ven_b"] = db.ENTREGADA.sum(), db.VENTA.sum()
     r["pv_b"] = pct(r["ven_b"], r["ent_b"])
     fl = d.FECHA_LIQ.max()
+    notas = []
+    if suc.startswith("VARIAS SUCURSALES"):
+        notas.append("Cuenta con varias sucursales: se mide junta (el facturado no trae la sucursal)")
+    nsolo = int(d.NOTA.str.startswith("Solo en facturación").sum())
+    if nsolo:
+        notas.append(f"{nsolo} título(s) solo en facturación (remito ya cerrado)")
+    r["nota"] = "; ".join(notas)
     fp = ult_pen.get(cta)
     ult = max([x for x in (fl, fp) if pd.notna(x)], default=pd.NaT)
     r["ultliq"] = ult
@@ -217,11 +314,14 @@ def celda(ws, r, c, v, fmt=None, bold=False, fill=None):
 
 SUB = ("Fuente: sábana consolidada de novedades 01/08 al 11/12/2026 (41 títulos), SII 11/12, maestro de clientes 23/11. "
        "% venta = VENTA / ENTREGADA (liquidado sobre enviado).")
+if DET:
+    SUB = ("Fuente: VENTA = facturado a cada cuenta 01/08 al 11/12/2026 (Detalle Venta Artículo, sucursal Editorial, FAC − NC); "
+           "SALDO y DEVOL de la sábana consolidada; ENTREGADA = saldo + venta + devol. SII 11/12, maestro 23/11.")
 
 # ===== Resumen =====
 ws = wb.active
 ws.title = "Resumen"
-titulo(ws, "Novedades agosto-noviembre 2026: cómo se movieron en los clientes (V1)", SUB)
+titulo(ws, f"Novedades agosto-noviembre 2026: cómo se movieron en los clientes ({VER})", SUB)
 r = 4
 ws.cell(r, 1, "Por mes de novedad").font = Font(bold=True, size=12, color=AZUL)
 r += 1
@@ -245,8 +345,9 @@ vals = ["Total", df.CODIGO.nunique(), len(cl), df.ENTREGADA.sum(), df.VENTA.sum(
         pct(int((cl == 0).sum()), len(cl))]
 for i, (v, f) in enumerate(zip(vals, [None, N0, N0, N0, N0, P0, N0, N0, N0, P0]), 1):
     celda(ws, r, i, v, f, bold=True, fill=FILL_TOT)
-ws.cell(r + 1, 1, "\"Clientes sin venta\" del mes = no liquidaron ningún título de ese mes. Clientes = cuenta + sucursal "
-        "(Unishop, Ajamil, etc. van por sucursal, como en las grillas).").font = F_SUB
+ws.cell(r + 1, 1, "\"Clientes sin venta\" del mes = no liquidaron ningún título de ese mes. Clientes = cuenta + sucursal"
+        + ("; las cuentas con varias sucursales (Unishop, Ajamil…) van juntas porque el facturado no trae la sucursal."
+           if DET else "(Unishop, Ajamil, etc. van por sucursal, como en las grillas).")).font = F_SUB
 
 r += 3
 ws.cell(r, 1, "Clientes según cuánto liquidan las novedades de septiembre y octubre").font = Font(bold=True, size=12, color=AZUL)
@@ -266,8 +367,9 @@ for i, (v, f) in enumerate(zip(["Total", len(C), 1.0, C.ent_b.sum(), C.ven_b.sum
 nota_cl = [
     "Se clasifica con las novedades de septiembre y octubre: tienen los datos completos y al menos dos ciclos de liquidación.",
     "Agosto queda afuera porque está incompleto (ver advertencias) y noviembre porque es muy reciente (se liquida en diciembre).",
-    "Cortes de 5% y 15%: propuesta para la V1, para ajustar el lunes. \"Sin liquidar desde 01/11\" = la última liquidación "
-    "registrada (sábana o listado de pendientes del 11/12) es anterior al 01/11: puede haber venta todavía no informada.",
+    "Cortes de 5% y 15%: propuesta para ajustar. \"Sin liquidar desde 01/11\" = la última factura al cliente "
+    + ("(cualquier título, detalle de facturación) " if DET else "(sábana o listado de pendientes del 11/12) ")
+    + "es anterior al 01/11: puede haber venta todavía no informada.",
 ]
 for i, t in enumerate(nota_cl):
     ws.cell(r + 1 + i, 1, t).font = F_SUB
@@ -305,6 +407,14 @@ adv = [
     f"(en los 31 de septiembre a noviembre la diferencia es {int(T[T.mes_n > 8].dif.sum()):,} u). Para medir agosto hay que sacar la sábana desde el 01/07.".replace(",", "."),
     "2. Noviembre tiene un solo ciclo de liquidación (llegó a fines de octubre): su % de venta todavía va a subir.",
     "3. VENTA es lo liquidado (lo que el cliente informó y se le facturó), no la venta real en el mostrador.",
+    ("4. La VENTA es lo facturado a cada cuenta, no la VENTA de la sábana (que solo cuenta remitos con saldo): "
+     f"facturado {miles(RES_FACT.get('fac', 0) + RES_FACT.get('nc', 0))} u netas (FAC {miles(RES_FACT.get('fac', 0))}, NC {miles(RES_FACT.get('nc', 0))}) contra "
+     f"{miles(RES_FACT.get('venta_sab', 0))} u de la sábana. Se agregaron {RES_FACT.get('nuevas', 0)} cuenta×título facturados que la sábana ya no "
+     f"tenía (remito cerrado). Las cuentas con varias sucursales se miden juntas (en la hoja Sábana la venta va total en la 1.ª "
+     "sucursal), porque el facturado no trae la sucursal. El facturado incluye compras en firme de esos títulos, si las hubo. "
+     "Quedan afuera las ventas que no son a clientes del servicio de novedades: "
+     + ", ".join(f"{k} {miles(v)} u" for k, v in RES_FACT.get("excluido", {}).items()) + ".")
+    if DET else
     "4. En la sábana ENTREGADA y VENTA cuentan solo los envíos que todavía tienen saldo: un remito liquidado o devuelto "
     "entero desaparece (verificado en octubre con los movimientos de consignación). El SALDO sí es real. Si un cliente "
     "vendió todo lo que tenía de un título, ese título no le aparece.",
@@ -390,19 +500,19 @@ titulo(ws, "Por cliente (cuenta + sucursal)", SUB + " Clasificación con las nov
 cols = ["Vendedor", "Cuenta", "Cliente", "Sucursal", "Clasificación", "Títulos recibidos", "Títulos con venta",
         "Entregada", "Venta", "% venta total", "% venta agosto*", "% venta sep", "% venta oct", "% venta nov",
         "Entregada sep-oct", "Venta sep-oct", "% venta sep-oct", "Devol.", "Saldo", "Últ. liquidación",
-        "En pendientes 11/12"]
-encabezado(ws, 4, cols, [22, 8, 36, 28, 30, 9, 9, 10, 8, 9, 9, 9, 9, 9, 10, 9, 9, 8, 9, 12, 10])
+        "En pendientes 11/12", "Nota"]
+encabezado(ws, 4, cols, [22, 8, 36, 28, 30, 9, 9, 10, 8, 9, 9, 9, 9, 9, 10, 9, 9, 8, 9, 12, 10, 50])
 r = 4
 for _, c in C.iterrows():
     r += 1
     vals = [c.vend, c.cuenta, c.cliente, c.suc, c.clasif, c.ntit, c.tcv, c.ent, c.ven, c.pv, c.pv8, c.pv9, c.pv10,
-            c.pv11, c.ent_b, c.ven_b, c.pv_b, c.dev, c.sal, c.ultliq, c.en_pend]
-    fm = [None, "0", None, None, None, N0, N0, N0, N0, P0, P0, P0, P0, P0, N0, N0, P0, N0, N0, "dd/mm/yyyy", None]
+            c.pv11, c.ent_b, c.ven_b, c.pv_b, c.dev, c.sal, c.ultliq, c.en_pend, c.nota]
+    fm = [None, "0", None, None, None, N0, N0, N0, N0, P0, P0, P0, P0, P0, N0, N0, P0, N0, N0, "dd/mm/yyyy", None, None]
     for i, (v, f) in enumerate(zip(vals, fm), 1):
         celda(ws, r, i, v, f, fill=CL_FILL[c.clasif] if i == 5 else None)
 ws.conditional_formatting.add(f"J5:N{r}", ESCALA)
 ws.conditional_formatting.add(f"Q5:Q{r}", ESCALA)
-ws.auto_filter.ref = f"A4:U{r}"
+ws.auto_filter.ref = f"A4:V{r}"
 ws.freeze_panes = "E5"
 ws.cell(r + 2, 1, "* Agosto incompleto: la sábana no trae el envío del servicio de agosto (salió antes del 01/08).").font = F_SUB
 
@@ -424,7 +534,8 @@ for j, (_, t) in enumerate(LT.iterrows(), len(fija) + 1):
 ws.cell(4, 1, "Mes de la novedad").font = Font(size=8, bold=True)
 ws.cell(5, 1, "ID").font = Font(size=8, bold=True)
 ws.row_dimensions[6].height = 150
-piv = {(a, b, c): (e, v) for a, b, c, e, v in zip(df.CUENTA, df.SUCURSAL, df.CODIGO, df.ENTREGADA, df.VENTA)}
+_pv = df.groupby(["CUENTA", "SUC_KEY", "CODIGO"])[["ENTREGADA", "VENTA"]].sum()
+piv = {k: (row.ENTREGADA, row.VENTA) for k, row in _pv.iterrows()}
 r = 6
 for _, c in C.iterrows():
     r += 1
@@ -446,18 +557,21 @@ ws.freeze_panes = "G7"
 # ===== Sabana =====
 ws = wb.create_sheet("Sábana")
 titulo(ws, "Sábana consolidada de novedades 01/08 al 11/12/2026", "Una fila por cliente (cuenta + sucursal) y título. "
-       "Mes novedad y clasificación SII agregados.")
+       "Mes novedad y clasificación SII agregados."
+       + (" Venta = facturado (FAC − NC) 01/08-11/12; Entregada = saldo + venta + devol. Las columnas de la sábana original "
+          "quedan a la derecha." if DET else ""))
 cols = ["Vendedor", "Id vendedor", "Cuenta", "Cliente", "Sucursal", "Mes novedad", "ID", "ISBN", "Título",
         "Grupo (SII)", "Familia (SII)", "Entregada", "Venta", "% venta", "Devol.", "Ajuste", "Transf.", "Saldo",
-        "Últ. liquidación", "PVP", "Neto", "Stock $"]
-encabezado(ws, 4, cols, [22, 8, 8, 34, 26, 11, 8, 15, 40, 24, 22, 9, 8, 8, 7, 7, 7, 8, 12, 9, 9, 11])
+        "Últ. liquidación" + (" (últ. factura)" if DET else ""), "PVP", "Neto", "Stock $",
+        "Entregada sábana", "Venta sábana", "Nota"]
+encabezado(ws, 4, cols, [22, 8, 8, 34, 26, 11, 8, 15, 40, 24, 22, 9, 8, 8, 7, 7, 7, 8, 12, 9, 9, 11, 10, 9, 60])
 dd = df.sort_values(["VEND_ORD", "CLIENTE", "SUCURSAL", "ORDEN"])
 r = 4
 for t in dd.itertuples():
     r += 1
     vals = [t.NOMBRE_VENDEDOR, t.IDVENDEDOR, t.CUENTA, t.CLIENTE, t.SUCURSAL, t.MES, t.CODIGO, t.ISBN, t.TIT,
             t.GRUPO, t.FAMILIA, t.ENTREGADA, t.VENTA, pct(t.VENTA, t.ENTREGADA), t.DEVOL, t.AJUSTE, t.TRANSF, t.SALDO,
-            t.FECHA_LIQ, t.PVP, t.NETO, t.STOCK_PESOS]
+            t.FECHA_LIQ, t.PVP, t.NETO, t.STOCK_PESOS, t.ENTREGADA_SAB, t.VENTA_SAB, t.NOTA]
     for i, v in enumerate(vals, 1):
         if isinstance(v, float) and pd.isna(v):
             v = None
@@ -467,9 +581,13 @@ for t in dd.itertuples():
     ws.cell(r, 8).number_format = "0"
     ws.cell(r, 14).number_format = P0
     ws.cell(r, 19).number_format = "dd/mm/yyyy"
-    for i in (12, 13, 15, 16, 17, 18, 20, 21, 22):
+    for i in (12, 13, 15, 16, 17, 18, 20, 21, 22, 23, 24):
         ws.cell(r, i).number_format = N0
-ws.auto_filter.ref = f"A4:V{r}"
+    if t.NOTA:
+        ws.cell(r, 25).fill = PatternFill("solid", fgColor="FFF2CC")
+    if t.VENTA != t.VENTA_SAB:
+        ws.cell(r, 13).fill = PatternFill("solid", fgColor="E2EFDA")
+ws.auto_filter.ref = f"A4:Y{r}"
 ws.freeze_panes = "A5"
 
 wb.save(OUT)
