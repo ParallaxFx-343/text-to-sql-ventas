@@ -1045,6 +1045,11 @@ facturadas de más (envío posterior al corte). Resultado: entregada 53.320, **v
 **nov 5,5% (589 u, 98 de 226 clientes sin venta)**. Clasificación sep-oct: alta 90, media 105, baja 42, no vendió 27 (17 liquidaron desde
 01/11), sin envío 18. Excluido: Exterior 2.146 (con Zig Zag 900 de estos títulos), Autores 715. Regenerar V2 con el script nuevo da la hoja
 Sábana idéntica a la entregada. `Informe_novedades_ago-nov_2026_V3.xlsx`.
+**Ciudad 3D del V3 (16/12, Franco mandó de referencia "Sheet City", una demo de terceros que usa HTML-in-Canvas experimental)**: página propia con
+three.js r128 (no copia la demo): vista Títulos (4 barrios por mes, 41 torres) y Clientes (barrios por vendedor, 282 torres; color = clasificación
+sep-oct); altura = entregada (clientes en raíz), parte pintada = vendido; tocar → ficha, buscador por título/cliente/cuenta; abajo barras por mes,
+tabla de títulos y vendedores x mes. Datos sacados del V3 (cuadra 53.320 / 8.567; nov 589). Artifact "Ciudad de novedades"; copia
+`ciudad_novedades_V3.html` (los colores de WebGL se resuelven con un elemento sonda porque `light-dark()` no lo entiende THREE.Color).
 
 ## Clientes que ya no trabajan con nosotros
 
