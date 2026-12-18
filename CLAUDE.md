@@ -387,6 +387,14 @@ su grilla de novedades, que no va.
   **Roza 21257 va con la columna VENTAS** (`--col-cant 21257=VENTAS`, 150 u). **De Belaustegui 22182 afuera**: sábana + ranking top 100 sin
   ninguna cantidad (Franco le pregunta a Martirena). En algunos rankings CODIGO trae el puesto (1-100), no el ID: la carga va por ISBN.
 
+- **Navarro enero 2027** (`AMPLIAR.rar`, 18/12, 32 archivos `PEDIDO {FANTASÍA} - EL ATENEO # 18-12-2026 # AMPLIAR.xlsx`; uno vino con el nombre
+  cortado "PEDIDO VI" = Viñas Express): **sin cuenta en el nombre ni adentro**, columnas ISBN / COD. INTERNO / TITULO / AMPLIAR / PVP y una
+  **fila de total `=SUM` al pie** (ahora `ampliaciones.py` la saltea y la usa de cuadre; sinónimos AMPLIAR y COD. INTERNO). Cuentas por nombre
+  de fantasía en el maestro 23/11, todas de Navarro y en su grilla de enero (Byblos = Serrano 22443, El Maltés = El Halcón Maltés 23720, San José =
+  Congregación Verbo Divino 21169, Mandrake = 24007; **Códice Libros = 22165 Altuna** —hay otra Códice de Navarro, 20697 Sinner, Paraná, fuera
+  de la grilla—). Se renombran a `AMPLIACION - {CLIENTE} {CUENTA} 18-12-2026 EL ATENEO.xlsx` y se corre el script: **32 clientes, 167 líneas,
+  340 u**, 0 problemas (IDs = SII 18/12, maestro OK). 6 títulos piden más que el disponible (Aprendo a leer sílabas 31/0, Banderas 32/2…).
+  Mi planta de naranja lima escolar viene con la edición vieja 672057 (24 u). `historial/2026-12/ampliaciones_navarro_enero/`.
 Los clientes mandan un Excel por sucursal y tipo (`PEDIDO_21653_AJAMIL_SUC._CALAFATE.xlsx`,
 `REPO_…`), con el encabezado en la fila 3, 4 o 5 según el archivo.
 **"Mergear" = PEDIDO + REPO de la MISMA sucursal** (Madryn pedido + Madryn

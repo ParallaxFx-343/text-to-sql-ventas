@@ -44,7 +44,7 @@ from isbn import resolver  # noqa: E402
 PATRON = re.compile(r'AMPLIA(?:CION|ICON)\s*-\s*(.+?)\s+(\d{4,6})\s+(?:[A-Z]+\s+)?\d{2}-\d{2}-\d{4}', re.I)
 # encabezados que llegan con otros nombres (dic 2026: LP con I.S.B.N./I.D./AMPLIACIÓN, ranking con 'Código / ISBN' y CANTIDAD)
 SINONIMO = {'I.S.B.N.': 'ISBN', 'CODIGO / ISBN': 'ISBN', 'I.D.': 'CODIGO', 'T I T U L O': 'TITULO', 'AMPLIAICON': 'AMPLIACION',
-            'CANTIDAD': 'AMPLIACION'}
+            'CANTIDAD': 'AMPLIACION', 'AMPLIAR': 'AMPLIACION', 'COD. INTERNO': 'CODIGO'}  # Navarro dic 2026
 
 
 def col(c):
@@ -121,6 +121,12 @@ def leer(ruta, col_cant=None):
         cant = d.get(cc)
         if vacio(isbn_raw) and vacio(cant):
             continue  # filas de relleno (cuenta y cliente sin titulo)
+        if vacio(isbn_raw) and vacio(d.get('CODIGO')) and vacio(d.get('TITULO')):
+            # fila de total al pie (Navarro dic 2026: =SUM en AMPLIAR): no es un título; se usa como cuadre
+            suma = sum(a_int(x.get('cant')) or 0 for x in lineas)
+            if a_int(cant) != suma:
+                print(f'*** {base}: el total del archivo ({cant}) no coincide con la suma de las líneas ({suma})', file=sys.stderr)
+            continue
         lineas.append({'archivo': base, 'cliente': cliente, 'cuenta': cuenta, 'fila': k,
                        'cuenta_dentro': d.get('CUENTA'),
                        'id': d.get('CODIGO') if 'ISBN' in d else None,
