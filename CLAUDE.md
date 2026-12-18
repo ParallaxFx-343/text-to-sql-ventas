@@ -526,6 +526,19 @@ venían en Cuotas); Cúspide: filas 5-12 (A ISBN, C título, BG cuota) y 17-22. 
 vacías. **Santa Fe GRILLA Q13 tenía un 0 sin gris** (resto de la cuota de Sobre ruedas): no se pisó, la cuota de Hagamos el
 desayuno (20) quedó pendiente para Franco. Mi planta de naranja lima (2 ed. escolar) solo tiene cuota de Cúspide (200).
 `historial/2026-11/novedades_diciembre/`.
+**Novedades de enero 2027 (18/12, mail con `COMPRESION.rar`: 10 grillas + Cúspide + `Cuotas novedades ENERO 2027.xlsx`)**: el .rar es RAR5 y
+`unar` falla en 2 archivos → usar `unrar` (apt). 9 novedades (C-K) con cuotas: Cuando ser madre desordena todo, La chica de la tinta, Don
+Segundo Sombra, El cazador de tesoros, ¿Falta mucho?, Gauchitos del campo, Tomás Tractor en el campo, Felipe Tigre y sus amigos, Tarot (con caja
+y cartas) 9789500218368; 8 reimpresiones (L-S, sin cuotas; "Frankestein" viene así escrito). Ninguna novedad en el SII 11/12. **Importados =
+coediciones de China: Tomás Tractor, Felipe Tigre y el Tarot** (Franco; **no confundir el Tarot nuevo con TAROT MARSELLES 426496 saldado**).
+`novedades_enero/novedades_ene.py ENTRADA SALIDA 'ENERO 27'` (= novedades_dic generalizado; novedades J-R, reimpresiones V-AC; Cúspide con
+`REI0=14`: la plantilla de enero trae 8 filas de color novedad (5-12) y 9 novedades → el Tarot cae en la 13, con color de reimpresión) +
+`grises_ene.py SALIDA`: los grises de "no reciben importados" venían en Q-R (65 clientes: Egisti 9, Fucito 10, Queleer 13, Santa Fe 6,
+Houndakjian 2, Martirena 10, Navarro 8, Rodríguez 3, Sálice 4) y en enero Q = Felipe Tigre y R = Tarot → se agregó **P (Tomás Tractor) con 0 y
+el mismo gris**. Franco: **solo los 65 de siempre** (no sumar los 31 de baja venta del V3) y **el Tarot con los grises que ya estaban** (el resto lo
+revisa él). **Soto Vargas 23866 (Houndakjian fila 23): 0 y gris en J-R y V-AC.** Control: los únicos cambios de valor son filas 2-3, cuotas, P de
+los grises y la fila de Soto Vargas; los únicos cambios de formato, esas celdas grises. Zip `SERVICIO NOVEDADES ENE 27.zip`. Cuando vuelvan las
+grillas: revisar la distribución (Tarot e importados) con el V3.
 **Cronograma de reimpresiones (mail del 04/12, "reimpresiones de diciembre")**, guardado para el próximo archivo de Cuotas (fila 20 TIRADA verde con fecha / amarillo si ya está en depósito; fila 21 cronograma): Promesa de sangre 1.000 (en depósito, Printing Books), El libro mágico de los niños valientes 2.000 y Supercuentos de gol 1.000 (ingresaron 04/12, en desbloqueo, Trama), Teo y Ana Argentina 1.000 y Teo y Ana el mundo 1.000 (10-11/12, Trama), La semilla del pecado 1.000 (11 o 14/12, Porter), Rozas 1.500 (21/12, La Ley/Thomson Reuters). IDs y stock al SII 03/12 en `historial/2026-12/cronograma_reimpresiones/cronograma_reimpresiones_04-12.tsv`. **Ojo: no coinciden con las 6 reimpresiones de la planilla de Cuotas de diciembre** (Serás tan feliz, La edad que elegimos, El Príncipe, Liderazgo con propósito, Renata, Benjamín): preguntar si estas 7 van a las cuotas de enero.
 
 ### Cúspide — archivo "A PROCESAR"
