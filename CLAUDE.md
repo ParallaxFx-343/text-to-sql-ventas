@@ -392,7 +392,7 @@ su grilla de novedades, que no va.
   **fila de total `=SUM` al pie** (ahora `ampliaciones.py` la saltea y la usa de cuadre; sinónimos AMPLIAR y COD. INTERNO). Cuentas por nombre
   de fantasía en el maestro 23/11, todas de Navarro y en su grilla de enero (Byblos = Serrano 22443, El Maltés = El Halcón Maltés 23720, San José =
   Congregación Verbo Divino 21169, Mandrake = 24007; **Códice Libros = 22165 Altuna** —hay otra Códice de Navarro, 20697 Sinner, Paraná, fuera
-  de la grilla—). Se renombran a `AMPLIACION - {CLIENTE} {CUENTA} 18-12-2026 EL ATENEO.xlsx` y se corre el script: **32 clientes, 167 líneas,
+  de la grilla—; en el maestro del 27/07 las dos también son de Navarro y activas, pero la 20697 no tiene ningún movimiento: ni sábana de novedades ni facturación ago-dic; la 22165 tiene 39 títulos de novedades y facturó hasta el 01/12 → **va la 22165**). Se renombran a `AMPLIACION - {CLIENTE} {CUENTA} 18-12-2026 EL ATENEO.xlsx` y se corre el script: **32 clientes, 167 líneas,
   340 u**, 0 problemas (IDs = SII 18/12, maestro OK). 6 títulos piden más que el disponible (Aprendo a leer sílabas 31/0, Banderas 32/2…).
   Mi planta de naranja lima escolar viene con la edición vieja 672057 (24 u). `historial/2026-12/ampliaciones_navarro_enero/`.
 Los clientes mandan un Excel por sucursal y tipo (`PEDIDO_21653_AJAMIL_SUC._CALAFATE.xlsx`,
